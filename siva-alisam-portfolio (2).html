@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Siva Alisam — Aspiring Cyber Security &amp; Software Developer</title>
+<meta name="description" content="Portfolio of Siva Alisam, 3rd-year B.Tech IT student pursuing Cyber Security and Software Development." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/3.4.4/tailwind.min.js"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          bg: '#05080b',
+          panel: '#0a1119',
+          panel2: '#0d1720',
+          line: '#152230',
+          green: '#39ff8c',
+          cyan: '#2dd9e8',
+          blue: '#4d8dff',
+          gold: '#e8c468',
+          ink: '#e7f2f4',
+          muted: '#7f97a3',
+          dim: '#4d626d',
+        },
+        fontFamily: {
+          display: ['"Space Grotesk"', 'sans-serif'],
+          body: ['Inter', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'monospace'],
+        },
+      },
+    },
+  };
+</script>
+
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: #05080b;
+    color: #e7f2f4;
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+  }
+
+  ::selection { background: rgba(57,255,140,0.25); color: #e7f2f4; }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: #05080b; }
+  ::-webkit-scrollbar-thumb { background: #1a2a35; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #24404f; }
+
+  /* base grid texture */
+  .grid-field {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(57,255,140,0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(57,255,140,0.045) 1px, transparent 1px);
+    background-size: 42px 42px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, black 20%, transparent 75%);
+  }
+
+  canvas#netCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  .glass {
+    background: linear-gradient(180deg, rgba(13,23,32,0.75), rgba(10,17,25,0.65));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(57,255,140,0.12);
+  }
+
+  .glass-hover { transition: border-color .35s ease, transform .35s ease, box-shadow .35s ease; }
+  .glass-hover:hover {
+    border-color: rgba(57,255,140,0.45);
+    transform: translateY(-4px);
+    box-shadow: 0 0 0 1px rgba(57,255,140,0.08), 0 20px 40px -20px rgba(57,255,140,0.25);
+  }
+
+  .glow-text { text-shadow: 0 0 22px rgba(57,255,140,0.35); }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.18em;
+    font-size: 0.72rem;
+    color: #39ff8c;
+    text-transform: uppercase;
+  }
+
+  .section-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .divider-line {
+    height: 1px;
+    background: linear-gradient(90deg, rgba(57,255,140,0.55), rgba(45,217,232,0.15), transparent);
+  }
+
+  /* buttons */
+  .btn-primary {
+    background: linear-gradient(135deg, #39ff8c, #2dd9e8);
+    color: #04140b;
+    font-weight: 600;
+    transition: filter .25s ease, transform .25s ease;
+  }
+  .btn-primary:hover { filter: brightness(1.1); transform: translateY(-2px); }
+
+  .btn-ghost {
+    border: 1px solid rgba(57,255,140,0.35);
+    color: #e7f2f4;
+    transition: border-color .25s ease, background .25s ease, transform .25s ease;
+  }
+  .btn-ghost:hover { border-color: #39ff8c; background: rgba(57,255,140,0.06); transform: translateY(-2px); }
+
+  /* terminal */
+  .terminal {
+    background: #060a0d;
+    border: 1px solid rgba(57,255,140,0.22);
+    box-shadow: 0 0 0 1px rgba(57,255,140,0.04), 0 30px 60px -25px rgba(0,0,0,0.7);
+  }
+  .terminal-dot { width: 10px; height: 10px; border-radius: 999px; }
+  #termBody { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; line-height: 1.7; white-space: pre-wrap; }
+  .caret { display: inline-block; width: 7px; height: 1em; background: #39ff8c; vertical-align: -2px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* reveal */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+  .reveal-stagger > * { opacity: 0; transform: translateY(20px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal-stagger.in > * { opacity: 1; transform: translateY(0); }
+  .reveal-stagger.in > *:nth-child(1) { transition-delay: .05s; }
+  .reveal-stagger.in > *:nth-child(2) { transition-delay: .12s; }
+  .reveal-stagger.in > *:nth-child(3) { transition-delay: .19s; }
+  .reveal-stagger.in > *:nth-child(4) { transition-delay: .26s; }
+  .reveal-stagger.in > *:nth-child(5) { transition-delay: .33s; }
+  .reveal-stagger.in > *:nth-child(6) { transition-delay: .40s; }
+  .reveal-stagger.in > *:nth-child(7) { transition-delay: .47s; }
+  .reveal-stagger.in > *:nth-child(8) { transition-delay: .54s; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal, .reveal-stagger > * { opacity: 1 !important; transform: none !important; transition: none !important; }
+    .caret { animation: none; }
+    html { scroll-behavior: auto; }
+  }
+
+  /* focus visibility */
+  a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid #39ff8c; outline-offset: 3px; border-radius: 4px;
+  }
+
+  .tag-chip {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.02em;
+  }
+
+  .corner-frame {
+    position: relative;
+  }
+  .corner-frame::before, .corner-frame::after {
+    content: '';
+    position: absolute;
+    width: 18px; height: 18px;
+    border-color: #39ff8c;
+    opacity: 0.6;
+  }
+  .corner-frame::before { top: -1px; left: -1px; border-top: 2px solid; border-left: 2px solid; }
+  .corner-frame::after { bottom: -1px; right: -1px; border-bottom: 2px solid; border-right: 2px solid; }
+
+  .timeline-rail {
+    background: linear-gradient(180deg, #39ff8c, rgba(45,217,232,0.15));
+  }
+
+  .mono-num { font-family: 'JetBrains Mono', monospace; color: #2dd9e8; }
+</style>
+</head>
+<body class="bg-bg text-ink font-body antialiased">
+
+<!-- ===================== HERO ===================== -->
+<section id="home" class="relative pt-16 pb-24 md:pt-20 md:pb-32 overflow-hidden">
+  <div class="grid-field"></div>
+  <canvas id="netCanvas" class="opacity-70"></canvas>
+  <div class="absolute inset-0 bg-gradient-to-b from-transparent via-bg/40 to-bg"></div>
+
+  <div class="relative max-w-6xl mx-auto px-5 sm:px-8 grid md:grid-cols-[1.1fr_0.9fr] gap-14 items-center">
+    <div>
+      <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.05] mb-6">
+        SIVA <span class="text-green glow-text">ALISAM</span>
+      </h1>
+      <p class="font-display text-xl sm:text-2xl text-cyan mb-6">Aspiring Cyber Security &amp; Software Developer</p>
+      <p class="text-muted text-base sm:text-lg leading-relaxed max-w-xl mb-9">
+        3rd-year B.Tech Information Technology student passionate about cybersecurity, software development,
+        problem solving, and emerging technologies. I enjoy learning new technologies and building practical
+        solutions to real-world problems.
+      </p>
+
+      <div class="flex flex-wrap gap-4 mb-9">
+        <a href="#projects" class="btn-primary px-6 py-3 rounded-md text-sm">View Projects</a>
+        <a href="Siva_Alisam_Resume.docx" download class="btn-ghost px-6 py-3 rounded-md text-sm">Download Resume</a>
+        <a href="#contact" class="btn-ghost px-6 py-3 rounded-md text-sm">Contact Me</a>
+      </div>
+
+      <div class="flex items-center gap-5">
+        <a href="https://github.com/Sivaalisam" target="_blank" rel="noopener" aria-label="GitHub" class="w-10 h-10 rounded-md glass glass-hover flex items-center justify-center">
+          <i data-lucide="github" class="w-4 h-4 text-ink"></i>
+        </a>
+        <a href="https://linkedin.com/in/siva-alisam-626a1141a" target="_blank" rel="noopener" aria-label="LinkedIn" class="w-10 h-10 rounded-md glass glass-hover flex items-center justify-center">
+          <i data-lucide="linkedin" class="w-4 h-4 text-ink"></i>
+        </a>
+        <span class="font-mono text-xs text-dim">github.com/Sivaalisam</span>
+      </div>
+    </div>
+
+    <!-- terminal signature element -->
+    <div class="terminal rounded-xl overflow-hidden corner-frame">
+      <div class="flex items-center gap-2 px-4 py-3 border-b border-white/5 bg-white/[0.02]">
+        <span class="terminal-dot bg-[#ff5f57]"></span>
+        <span class="terminal-dot bg-[#febc2e]"></span>
+        <span class="terminal-dot bg-[#28c840]"></span>
+        <span class="ml-3 font-mono text-[11px] text-dim">siva@portfolio: ~</span>
+      </div>
+      <div id="termBody" class="p-5 min-h-[280px] text-[#c9e8d8]"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ABOUT ===================== -->
+<section id="about" class="relative py-24 md:py-32 border-t border-line">
+  <div class="max-w-6xl mx-auto px-5 sm:px-8">
+    <div class="reveal grid md:grid-cols-[0.85fr_1.15fr] gap-14 items-start">
+      <div>
+        <p class="eyebrow mb-3">01 · profile</p>
+        <h2 class="section-title text-3xl sm:text-4xl mb-5">About Me</h2>
+        <div class="divider-line w-16 mb-6"></div>
+        <p class="text-muted leading-relaxed">
+          A snapshot of where I am, what I study, and where I'm headed &mdash; straight from my academic record,
+          no embellishment.
+        </p>
+      </div>
+
+      <div class="glass glass-hover rounded-2xl p-7 sm:p-9">
+        <p class="text-ink/90 leading-relaxed mb-6">
+          Siva is a motivated and detail-oriented B.Tech Information Technology student, currently pursuing his
+          <span class="text-cyan">3rd year</span> at <span class="text-ink font-medium">Andhra Loyola Institute of
+          Engineering and Technology</span>, with an expected graduation in <span class="text-green">2028</span>
+          and a CGPA of <span class="text-green">7.5</span>. He is skilled at learning new tools quickly and
+          applying problem-solving abilities to build practical, efficient solutions, and is seeking an internship
+          or entry-level opportunity to apply his technical knowledge and grow as a software professional.
+        </p>
+
+        <p class="eyebrow mb-4">areas of interest</p>
+        <div class="flex flex-wrap gap-2.5">
+          <span class="tag-chip px-3 py-1.5 rounded-md border border-green/25 text-green bg-green/5">Cyber Security</span>
+          <span class="tag-chip px-3 py-1.5 rounded-md border border-cyan/25 text-cyan bg-cyan/5">Software Development</span>
+          <span class="tag-chip px-3 py-1.5 rounded-md border border-blue/30 text-blue bg-blue/5">Programming</span>
+          <span class="tag-chip px-3 py-1.5 rounded-md border border-white/10 text-ink/80 bg-white/[0.03]">Web Technologies</span>
+          <span class="tag-chip px-3 py-1.5 rounded-md border border-white/10 text-ink/80 bg-white/[0.03]">Problem Solving</span>
+          <span class="tag-chip px-3 py-1.5 rounded-md border border-white/10 text-ink/80 bg-white/[0.03]">Emerging Technologies</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== SKILLS ===================== -->
+<section id="skills" class="relative py-24 md:py-32 border-t border-line">
+  <div class="max-w-6xl mx-auto px-5 sm:px-8">
+    <div class="reveal mb-14 max-w-2xl">
+      <p class="eyebrow mb-3">02 · stack</p>
+      <h2 class="section-title text-3xl sm:text-4xl mb-5">Technical Skills</h2>
+      <div class="divider-line w-16"></div>
+    </div>
+
+    <div class="reveal-stagger grid sm:grid-cols-3 gap-6">
+      <div class="glass glass-hover rounded-2xl p-7">
+        <div class="w-11 h-11 rounded-lg bg-green/10 border border-green/25 flex items-center justify-center mb-5">
+          <i data-lucide="terminal" class="w-5 h-5 text-green"></i>
+        </div>
+        <h3 class="font-display text-lg mb-4">Programming</h3>
+        <ul class="space-y-2.5 font-mono text-sm text-muted">
+          <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-green"></span>C</li>
+          <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-green"></span>Java</li>
+          <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-green"></span>Python</li>
+        </ul>
+      </div>
+
+      <div class="glass glass-hover rounded-2xl p-7">
+        <div class="w-11 h-11 rounded-lg bg-cyan/10 border border-cyan/25 flex items-center justify-center mb-5">
+          <i data-lucide="globe" class="w-5 h-5 text-cyan"></i>
+        </div>
+        <h3 class="font-display text-lg mb-4">Web Technologies</h3>
+        <ul class="space-y-2.5 font-mono text-sm text-muted">
+          <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-cyan"></span>HTML</li>
+          <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-cyan"></span>CSS</li>
+          <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-cyan"></span>JavaScript</li>
+        </ul>
+      </div>
+
+      <div class="glass glass-hover rounded-2xl p-7">
+        <div class="w-11 h-11 rounded-lg bg-blue/10 border border-blue/25 flex items-center justify-center mb-5">
+          <i data-lucide="wrench" class="w-5 h-5 text-blue"></i>
+        </div>
+        <h3 class="font-display text-lg mb-4">Tools</h3>
+        <ul class="space-y-2.5 font-mono text-sm text-muted">
+          <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-blue"></span>Git</li>
+          <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-blue"></span>GitHub</li>
+          <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-blue"></span>VS Code</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CYBER SECURITY JOURNEY ===================== -->
+<section id="cybersecurity" class="relative py-24 md:py-32 border-t border-line overflow-hidden">
+  <div class="absolute inset-0 grid-field opacity-60"></div>
+  <div class="relative max-w-6xl mx-auto px-5 sm:px-8">
+    <div class="reveal mb-4 max-w-2xl">
+      <p class="eyebrow mb-3">03 · in progress</p>
+      <h2 class="section-title text-3xl sm:text-4xl mb-5">Cyber Security Journey</h2>
+      <div class="divider-line w-16 mb-6"></div>
+      <p class="text-muted leading-relaxed">
+        Siva is an aspiring cybersecurity professional, currently building foundational knowledge across the
+        areas below.
+      </p>
+    </div>
+
+    <div class="reveal mb-10">
+      <span class="tag-chip inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-gold/30 text-gold bg-gold/5">
+        <i data-lucide="info" class="w-3.5 h-3.5"></i> Areas of Interest / Learning — not professional expertise
+      </span>
+    </div>
+
+    <div class="reveal-stagger grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div class="glass glass-hover rounded-xl p-6">
+        <i data-lucide="shield-check" class="w-5 h-5 text-green mb-4"></i>
+        <h3 class="font-display text-[15px] mb-2">Cybersecurity Fundamentals</h3>
+        <p class="text-muted text-xs leading-relaxed">Core principles of confidentiality, integrity, and availability.</p>
+      </div>
+      <div class="glass glass-hover rounded-xl p-6">
+        <i data-lucide="network" class="w-5 h-5 text-cyan mb-4"></i>
+        <h3 class="font-display text-[15px] mb-2">Network Security</h3>
+        <p class="text-muted text-xs leading-relaxed">Understanding how networks are protected and monitored.</p>
+      </div>
+      <div class="glass glass-hover rounded-xl p-6">
+        <i data-lucide="key-round" class="w-5 h-5 text-blue mb-4"></i>
+        <h3 class="font-display text-[15px] mb-2">Ethical Hacking</h3>
+        <p class="text-muted text-xs leading-relaxed">Exploring how systems are tested for vulnerabilities responsibly.</p>
+      </div>
+      <div class="glass glass-hover rounded-xl p-6">
+        <i data-lucide="lock" class="w-5 h-5 text-green mb-4"></i>
+        <h3 class="font-display text-[15px] mb-2">Web Security</h3>
+        <p class="text-muted text-xs leading-relaxed">Learning common web vulnerabilities and safe practices.</p>
+      </div>
+      <div class="glass glass-hover rounded-xl p-6">
+        <i data-lucide="file-code-2" class="w-5 h-5 text-cyan mb-4"></i>
+        <h3 class="font-display text-[15px] mb-2">Secure Coding</h3>
+        <p class="text-muted text-xs leading-relaxed">Writing code with security-conscious habits from the start.</p>
+      </div>
+      <div class="glass glass-hover rounded-xl p-6">
+        <i data-lucide="radar" class="w-5 h-5 text-blue mb-4"></i>
+        <h3 class="font-display text-[15px] mb-2">Threat Awareness</h3>
+        <p class="text-muted text-xs leading-relaxed">Recognizing common attack patterns and risk indicators.</p>
+      </div>
+      <div class="glass glass-hover rounded-xl p-6">
+        <i data-lucide="shield" class="w-5 h-5 text-green mb-4"></i>
+        <h3 class="font-display text-[15px] mb-2">Digital Security</h3>
+        <p class="text-muted text-xs leading-relaxed">Good practices for protecting data, devices, and identity.</p>
+      </div>
+      <div class="glass glass-hover rounded-xl p-6 flex flex-col justify-center items-start">
+        <i data-lucide="graduation-cap" class="w-5 h-5 text-gold mb-4"></i>
+        <h3 class="font-display text-[15px] mb-2">Always Learning</h3>
+        <p class="text-muted text-xs leading-relaxed">Continuously exploring the field, one concept at a time.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PROJECTS ===================== -->
+<section id="projects" class="relative py-24 md:py-32 border-t border-line">
+  <div class="max-w-6xl mx-auto px-5 sm:px-8">
+    <div class="reveal mb-14 max-w-2xl">
+      <p class="eyebrow mb-3">04 · selected work</p>
+      <h2 class="section-title text-3xl sm:text-4xl mb-5">Projects</h2>
+      <div class="divider-line w-16"></div>
+    </div>
+
+    <div class="reveal-stagger grid md:grid-cols-2 gap-7">
+      <!-- Project 1 -->
+      <article class="glass glass-hover rounded-2xl p-8 flex flex-col">
+        <div class="flex items-center justify-between mb-6">
+          <span class="tag-chip px-3 py-1 rounded-full border border-green/30 text-green bg-green/5">Project Exhibition</span>
+          <i data-lucide="leaf" class="w-5 h-5 text-green"></i>
+        </div>
+        <h3 class="font-display text-xl mb-3">Green Wave Expo</h3>
+        <p class="text-muted text-sm leading-relaxed mb-6">
+          An innovative project focused on promoting environmental sustainability and smart solutions. The project
+          demonstrated practical applications of technology for addressing environmental challenges and was
+          presented at the Green Wave Expo.
+        </p>
+        <div class="flex flex-wrap gap-2 mb-8">
+          <span class="tag-chip px-2.5 py-1 rounded border border-white/10 text-dim">Technologies: add here</span>
+        </div>
+        <div class="mt-auto flex gap-3">
+          <a href="#" class="btn-ghost flex-1 text-center px-4 py-2.5 rounded-md text-xs font-mono">View Project</a>
+          <a href="https://github.com/Sivaalisam" target="_blank" rel="noopener" class="w-10 h-10 shrink-0 rounded-md glass glass-hover flex items-center justify-center" aria-label="GitHub repository">
+            <i data-lucide="github" class="w-4 h-4"></i>
+          </a>
+        </div>
+      </article>
+
+      <!-- Project 2 -->
+      <article class="glass glass-hover rounded-2xl p-8 flex flex-col">
+        <div class="flex items-center justify-between mb-6">
+          <span class="tag-chip px-3 py-1 rounded-full border border-cyan/30 text-cyan bg-cyan/5">Innovathon Project</span>
+          <i data-lucide="landmark" class="w-5 h-5 text-cyan"></i>
+        </div>
+        <h3 class="font-display text-xl mb-3">Jana Seva</h3>
+        <p class="text-muted text-sm leading-relaxed mb-6">
+          An innovative technology-based solution aimed at improving public services and addressing community
+          needs. The project focused on creating a user-friendly and practical approach to solving real-world
+          social problems and was presented during an Innovathon.
+        </p>
+        <div class="flex flex-wrap gap-2 mb-8">
+          <span class="tag-chip px-2.5 py-1 rounded border border-white/10 text-dim">Technologies: add here</span>
+          <span class="tag-chip px-2.5 py-1 rounded border border-cyan/25 text-cyan bg-cyan/5 inline-flex items-center gap-1">
+            <i data-lucide="award" class="w-3 h-3"></i> Innovathon
+          </span>
+        </div>
+        <div class="mt-auto flex gap-3">
+          <a href="#" class="btn-ghost flex-1 text-center px-4 py-2.5 rounded-md text-xs font-mono">View Project</a>
+          <a href="https://github.com/Sivaalisam" target="_blank" rel="noopener" class="w-10 h-10 shrink-0 rounded-md glass glass-hover flex items-center justify-center" aria-label="GitHub repository">
+            <i data-lucide="github" class="w-4 h-4"></i>
+          </a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== EDUCATION ===================== -->
+<section id="education" class="relative py-24 md:py-32 border-t border-line">
+  <div class="max-w-6xl mx-auto px-5 sm:px-8">
+    <div class="reveal mb-14 max-w-2xl">
+      <p class="eyebrow mb-3">05 · timeline</p>
+      <h2 class="section-title text-3xl sm:text-4xl mb-5">Education</h2>
+      <div class="divider-line w-16"></div>
+    </div>
+
+    <div class="reveal grid md:grid-cols-[auto_1fr] gap-6 max-w-2xl">
+      <div class="flex md:flex-col items-center md:items-center gap-2">
+        <span class="w-3 h-3 rounded-full bg-green shadow-[0_0_12px_2px_rgba(57,255,140,0.6)] shrink-0"></span>
+        <span class="timeline-rail w-px flex-1 hidden md:block"></span>
+      </div>
+      <div class="glass glass-hover rounded-2xl p-7 sm:p-8 mb-2">
+        <p class="eyebrow mb-2">2023 &mdash; 2028</p>
+        <h3 class="font-display text-xl mb-1">B.Tech — Information Technology</h3>
+        <p class="text-cyan text-sm mb-5">Andhra Loyola Institute of Engineering and Technology</p>
+        <div class="flex flex-wrap gap-3 font-mono text-xs">
+          <span class="px-3 py-1.5 rounded-md border border-white/10 text-muted">3rd Year</span>
+          <span class="px-3 py-1.5 rounded-md border border-white/10 text-muted">Expected Graduation: 2028</span>
+          <span class="px-3 py-1.5 rounded-md border border-green/25 text-green bg-green/5">CGPA: 7.5</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CERTIFICATIONS ===================== -->
+<section id="certifications" class="relative py-24 md:py-32 border-t border-line">
+  <div class="max-w-6xl mx-auto px-5 sm:px-8">
+    <div class="reveal mb-14 max-w-2xl">
+      <p class="eyebrow mb-3">06 · credentials</p>
+      <h2 class="section-title text-3xl sm:text-4xl mb-5">Certifications</h2>
+      <div class="divider-line w-16"></div>
+    </div>
+
+    <div class="reveal max-w-xl">
+      <div class="glass glass-hover rounded-2xl p-7 sm:p-8 flex items-start gap-5 corner-frame">
+        <div class="w-12 h-12 shrink-0 rounded-lg bg-green/10 border border-green/25 flex items-center justify-center">
+          <i data-lucide="badge-check" class="w-6 h-6 text-green"></i>
+        </div>
+        <div>
+          <h3 class="font-display text-lg mb-1">Innovathon — Certificate of Participation</h3>
+          <p class="text-muted text-sm mb-3">Cyber Security &mdash; Supraja Technologies</p>
+          <span class="tag-chip px-2.5 py-1 rounded border border-cyan/25 text-cyan bg-cyan/5">Cyber Security</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== SOFT SKILLS + LANGUAGES ===================== -->
+<section class="relative py-24 md:py-32 border-t border-line">
+  <div class="max-w-6xl mx-auto px-5 sm:px-8 grid md:grid-cols-[1.2fr_0.8fr] gap-14">
+    <div>
+      <div class="reveal mb-10">
+        <p class="eyebrow mb-3">07 · beyond the stack</p>
+        <h2 class="section-title text-3xl sm:text-4xl mb-5">Soft Skills</h2>
+        <div class="divider-line w-16"></div>
+      </div>
+      <div class="reveal-stagger grid grid-cols-2 sm:grid-cols-3 gap-4">
+        <div class="glass glass-hover rounded-xl p-5 text-center">
+          <i data-lucide="puzzle" class="w-5 h-5 text-green mx-auto mb-3"></i>
+          <p class="text-sm">Problem Solving</p>
+        </div>
+        <div class="glass glass-hover rounded-xl p-5 text-center">
+          <i data-lucide="message-circle" class="w-5 h-5 text-cyan mx-auto mb-3"></i>
+          <p class="text-sm">Communication</p>
+        </div>
+        <div class="glass glass-hover rounded-xl p-5 text-center">
+          <i data-lucide="users" class="w-5 h-5 text-blue mx-auto mb-3"></i>
+          <p class="text-sm">Teamwork</p>
+        </div>
+        <div class="glass glass-hover rounded-xl p-5 text-center">
+          <i data-lucide="clock" class="w-5 h-5 text-green mx-auto mb-3"></i>
+          <p class="text-sm">Time Management</p>
+        </div>
+        <div class="glass glass-hover rounded-xl p-5 text-center">
+          <i data-lucide="zap" class="w-5 h-5 text-cyan mx-auto mb-3"></i>
+          <p class="text-sm">Quick Learning</p>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="reveal mb-10">
+        <p class="eyebrow mb-3">08 · languages</p>
+        <h2 class="section-title text-3xl sm:text-4xl mb-5">Languages</h2>
+        <div class="divider-line w-16"></div>
+      </div>
+      <div class="reveal-stagger space-y-4">
+        <div class="glass glass-hover rounded-xl p-5 flex items-center gap-4">
+          <i data-lucide="languages" class="w-5 h-5 text-green"></i>
+          <span>Telugu</span>
+        </div>
+        <div class="glass glass-hover rounded-xl p-5 flex items-center gap-4">
+          <i data-lucide="languages" class="w-5 h-5 text-cyan"></i>
+          <span>English</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== GITHUB ===================== -->
+<section class="relative py-24 md:py-32 border-t border-line overflow-hidden">
+  <div class="absolute inset-0 grid-field opacity-50"></div>
+  <div class="relative max-w-6xl mx-auto px-5 sm:px-8">
+    <div class="reveal glass rounded-2xl p-8 sm:p-12 corner-frame grid md:grid-cols-[1fr_auto] gap-10 items-center">
+      <div>
+        <p class="eyebrow mb-3">09 · open source</p>
+        <h2 class="section-title text-2xl sm:text-3xl mb-4">Explore the code behind the projects</h2>
+        <p class="text-muted mb-6 max-w-lg leading-relaxed">
+          Every repository, commit, and experiment lives on GitHub. Recruiters and collaborators are welcome
+          to take a look.
+        </p>
+        <a href="https://github.com/Sivaalisam" target="_blank" rel="noopener" class="btn-primary inline-flex items-center gap-2 px-6 py-3 rounded-md text-sm">
+          <i data-lucide="github" class="w-4 h-4"></i> github.com/Sivaalisam
+        </a>
+      </div>
+      <div id="ghGrid" class="grid grid-cols-10 gap-[3px]" aria-hidden="true"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CONTACT ===================== -->
+<section id="contact" class="relative py-24 md:py-32 border-t border-line">
+  <div class="max-w-6xl mx-auto px-5 sm:px-8">
+    <div class="reveal mb-14 max-w-2xl">
+      <p class="eyebrow mb-3">10 · get in touch</p>
+      <h2 class="section-title text-3xl sm:text-4xl mb-5">Contact</h2>
+      <div class="divider-line w-16"></div>
+    </div>
+
+    <div class="reveal grid md:grid-cols-[0.85fr_1.15fr] gap-10">
+      <div class="space-y-5">
+        <div class="glass glass-hover rounded-xl p-5 flex items-center gap-4">
+          <div class="w-10 h-10 rounded-lg bg-green/10 border border-green/25 flex items-center justify-center shrink-0">
+            <i data-lucide="mail" class="w-4 h-4 text-green"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-xs text-dim font-mono">Email</p>
+            <a href="mailto:sivaalisam9@gmail.com" class="text-sm truncate block hover:text-green transition-colors">sivaalisam9@gmail.com</a>
+          </div>
+        </div>
+        <div class="glass glass-hover rounded-xl p-5 flex items-center gap-4">
+          <div class="w-10 h-10 rounded-lg bg-cyan/10 border border-cyan/25 flex items-center justify-center shrink-0">
+            <i data-lucide="phone" class="w-4 h-4 text-cyan"></i>
+          </div>
+          <div>
+            <p class="text-xs text-dim font-mono">Phone</p>
+            <a href="tel:+919347764654" class="text-sm hover:text-cyan transition-colors">9347764654</a>
+          </div>
+        </div>
+        <div class="glass glass-hover rounded-xl p-5 flex items-center gap-4">
+          <div class="w-10 h-10 rounded-lg bg-blue/10 border border-blue/25 flex items-center justify-center shrink-0">
+            <i data-lucide="map-pin" class="w-4 h-4 text-blue"></i>
+          </div>
+          <div>
+            <p class="text-xs text-dim font-mono">Location</p>
+            <p class="text-sm">Vijayawada, Andhra Pradesh</p>
+          </div>
+        </div>
+        <div class="flex gap-3 pt-2">
+          <a href="https://github.com/Sivaalisam" target="_blank" rel="noopener" aria-label="GitHub" class="w-10 h-10 rounded-lg glass glass-hover flex items-center justify-center">
+            <i data-lucide="github" class="w-4 h-4"></i>
+          </a>
+          <a href="https://linkedin.com/in/siva-alisam-626a1141a" target="_blank" rel="noopener" aria-label="LinkedIn" class="w-10 h-10 rounded-lg glass glass-hover flex items-center justify-center">
+            <i data-lucide="linkedin" class="w-4 h-4"></i>
+          </a>
+        </div>
+      </div>
+
+      <form id="contactForm" class="glass rounded-2xl p-7 sm:p-9 space-y-5">
+        <div>
+          <label for="cf-name" class="block text-xs font-mono text-dim mb-2">Name</label>
+          <input id="cf-name" name="name" type="text" required placeholder="Your name"
+            class="w-full bg-white/[0.03] border border-white/10 rounded-md px-4 py-3 text-sm placeholder:text-dim focus:border-green/50 outline-none transition-colors" />
+        </div>
+        <div>
+          <label for="cf-email" class="block text-xs font-mono text-dim mb-2">Email</label>
+          <input id="cf-email" name="email" type="email" required placeholder="you@example.com"
+            class="w-full bg-white/[0.03] border border-white/10 rounded-md px-4 py-3 text-sm placeholder:text-dim focus:border-green/50 outline-none transition-colors" />
+        </div>
+        <div>
+          <label for="cf-message" class="block text-xs font-mono text-dim mb-2">Message</label>
+          <textarea id="cf-message" name="message" required rows="4" placeholder="Let's talk about an opportunity..."
+            class="w-full bg-white/[0.03] border border-white/10 rounded-md px-4 py-3 text-sm placeholder:text-dim focus:border-green/50 outline-none transition-colors resize-none"></textarea>
+        </div>
+        <button type="submit" class="btn-primary w-full py-3 rounded-md text-sm inline-flex items-center justify-center gap-2">
+          <i data-lucide="send" class="w-4 h-4"></i> Send Message
+        </button>
+        <p id="cf-status" class="text-xs text-muted text-center min-h-[1em]"></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="relative border-t border-line py-10">
+  <div class="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <p class="font-mono text-xs text-dim">© 2026 Siva Alisam. All Rights Reserved.</p>
+    <p class="font-mono text-xs text-dim">Built with passion for technology and cybersecurity.</p>
+  </div>
+</footer>
+
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<script>
+  lucide.createIcons();
+
+  /* ---------- Scroll reveal ---------- */
+  const revealEls = document.querySelectorAll('.reveal, .reveal-stagger');
+  const revealObs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        revealObs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  revealEls.forEach(el => revealObs.observe(el));
+
+  /* ---------- Terminal typing sequence ---------- */
+  const termBody = document.getElementById('termBody');
+  const termLines = [
+    { text: '$ whoami', color: '#7f97a3' },
+    { text: 'siva_alisam — b.tech (information technology), 3rd year', color: '#e7f2f4' },
+    { text: '$ cat interests.txt', color: '#7f97a3' },
+    { text: 'cyber_security, software_development, problem_solving', color: '#39ff8c' },
+    { text: '$ status --current', color: '#7f97a3' },
+    { text: 'seeking internship / entry-level opportunity ...', color: '#2dd9e8' },
+    { text: '$ echo $READY', color: '#7f97a3' },
+    { text: 'true', color: '#39ff8c' },
+  ];
+
+  function typeSequence() {
+    termBody.innerHTML = '';
+    let li = 0;
+    function nextLine() {
+      if (li >= termLines.length) {
+        const caret = document.createElement('span');
+        caret.className = 'caret';
+        termBody.appendChild(caret);
+        return;
+      }
+      const line = termLines[li];
+      const span = document.createElement('div');
+      span.style.color = line.color;
+      termBody.appendChild(span);
+      let ci = 0;
+      const speed = line.text.startsWith('$') ? 32 : 16;
+      function typeChar() {
+        if (ci <= line.text.length) {
+          span.textContent = line.text.slice(0, ci);
+          ci++;
+          setTimeout(typeChar, speed);
+        } else {
+          li++;
+          setTimeout(nextLine, 260);
+        }
+      }
+      typeChar();
+    }
+    nextLine();
+  }
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    termBody.innerHTML = termLines.map(l => `<div style="color:${l.color}">${l.text}</div>`).join('');
+  } else {
+    typeSequence();
+  }
+
+  /* ---------- Network / node canvas background ---------- */
+  const canvas = document.getElementById('netCanvas');
+  const ctx = canvas.getContext('2d');
+  let heroEl = document.getElementById('home');
+  let W, H, nodes = [];
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function resize() {
+    W = canvas.width = heroEl.offsetWidth;
+    H = canvas.height = heroEl.offsetHeight;
+    const count = Math.min(70, Math.floor((W * H) / 18000));
+    nodes = Array.from({ length: count }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      vx: (Math.random() - 0.5) * 0.25,
+      vy: (Math.random() - 0.5) * 0.25,
+    }));
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const mouse = { x: -9999, y: -9999 };
+  heroEl.addEventListener('mousemove', (e) => {
+    const r = heroEl.getBoundingClientRect();
+    mouse.x = e.clientX - r.left;
+    mouse.y = e.clientY - r.top;
+  });
+  heroEl.addEventListener('mouseleave', () => { mouse.x = -9999; mouse.y = -9999; });
+
+  function drawNet() {
+    ctx.clearRect(0, 0, W, H);
+    for (const n of nodes) {
+      n.x += n.vx; n.y += n.vy;
+      if (n.x < 0 || n.x > W) n.vx *= -1;
+      if (n.y < 0 || n.y > H) n.vy *= -1;
+    }
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const a = nodes[i], b = nodes[j];
+        const dx = a.x - b.x, dy = a.y - b.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 130) {
+          ctx.strokeStyle = `rgba(57,255,140,${(1 - dist / 130) * 0.18})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      }
+      const dmx = n.x - mouse.x, dmy = n.y - mouse.y;
+      const dm = Math.sqrt(dmx * dmx + dmy * dmy);
+      if (dm < 160) {
+        ctx.strokeStyle = `rgba(45,217,232,${(1 - dm / 160) * 0.35})`;
+        ctx.beginPath();
+        ctx.moveTo(n.x, n.y);
+        ctx.lineTo(mouse.x, mouse.y);
+        ctx.stroke();
+      }
+    }
+    for (const n of nodes) {
+      ctx.fillStyle = 'rgba(57,255,140,0.55)';
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, 1.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (!reduceMotion) requestAnimationFrame(drawNet);
+  }
+  drawNet();
+
+  /* ---------- GitHub-style activity grid (static placeholder pattern, no fabricated stats) ---------- */
+  const ghGrid = document.getElementById('ghGrid');
+  for (let i = 0; i < 70; i++) {
+    const cell = document.createElement('div');
+    const level = Math.random();
+    let bg = 'rgba(255,255,255,0.05)';
+    if (level > 0.85) bg = 'rgba(57,255,140,0.9)';
+    else if (level > 0.65) bg = 'rgba(57,255,140,0.55)';
+    else if (level > 0.45) bg = 'rgba(57,255,140,0.28)';
+    cell.style.width = '11px';
+    cell.style.height = '11px';
+    cell.style.borderRadius = '2px';
+    cell.style.background = bg;
+    ghGrid.appendChild(cell);
+  }
+
+  /* ---------- Contact form (client-side only) ---------- */
+  const form = document.getElementById('contactForm');
+  const status = document.getElementById('cf-status');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('cf-name').value.trim();
+    const email = document.getElementById('cf-email').value.trim();
+    const message = document.getElementById('cf-message').value.trim();
+    const subject = encodeURIComponent(`Portfolio contact from ${name}`);
+    const body = encodeURIComponent(`${message}\n\n— ${name} (${email})`);
+    window.location.href = `mailto:sivaalisam9@gmail.com?subject=${subject}&body=${body}`;
+    status.textContent = 'Opening your email client…';
+  });
+</script>
+</body>
+</html>
